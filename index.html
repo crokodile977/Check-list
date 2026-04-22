@@ -1,0 +1,92 @@
+<!DOCTYPE html><html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ежедневный чек-лист</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f6f8;
+      display: flex;
+      justify-content: center;
+      padding: 20px;
+    }
+    .container {
+      background: white;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      width: 100%;
+      max-width: 400px;
+    }
+    h1 {
+      text-align: center;
+    }
+    .task {
+      display: flex;
+      align-items: center;
+      margin: 8px 0;
+    }
+    input[type="checkbox"] {
+      margin-right: 10px;
+      transform: scale(1.2);
+    }
+    .section {
+      margin-top: 15px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Чек-лист</h1><div class="section">
+  <strong>Утро</strong>
+  <div class="task"><input type="checkbox" data-id="1">Проснуться</div>
+  <div class="task"><input type="checkbox" data-id="2">Заправить кровать</div>
+  <div class="task"><input type="checkbox" data-id="3">Почистить зубы</div>
+  <div class="task"><input type="checkbox" data-id="4">Позавтракать</div>
+</div>
+
+<div class="section">
+  <strong>День</strong>
+  <div class="task"><input type="checkbox" data-id="5">Работа / учеба</div>
+  <div class="task"><input type="checkbox" data-id="6">Обед</div>
+  <div class="task"><input type="checkbox" data-id="7">Прогулка</div>
+</div>
+
+<div class="section">
+  <strong>Вечер</strong>
+  <div class="task"><input type="checkbox" data-id="8">Ужин</div>
+  <div class="task"><input type="checkbox" data-id="9">Душ</div>
+  <div class="task"><input type="checkbox" data-id="10">Почистить зубы</div>
+</div>
+
+  </div>  <script>
+    const todayKey = new Date().toISOString().split('T')[0];
+
+    function loadState() {
+      const saved = JSON.parse(localStorage.getItem('checklistState')) || {};
+
+      if (saved.date !== todayKey) {
+        localStorage.setItem('checklistState', JSON.stringify({ date: todayKey, tasks: {} }));
+        return {};
+      }
+      return saved.tasks || {};
+    }
+
+    function saveState(tasks) {
+      localStorage.setItem('checklistState', JSON.stringify({ date: todayKey, tasks }));
+    }
+
+    const tasksState = loadState();
+
+    document.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+      const id = cb.dataset.id;
+      cb.checked = tasksState[id] || false;
+
+      cb.addEventListener('change', () => {
+        tasksState[id] = cb.checked;
+        saveState(tasksState);
+      });
+    });
+  </script></body>
+</html>
